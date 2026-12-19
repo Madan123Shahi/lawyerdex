@@ -33,8 +33,10 @@ router.get("/", validate({ query: searchQuery }), async (req, res) => {
   if (practiceArea) filter.practiceAreas = practiceArea;
   if (state) filter.state = state.toUpperCase();
   if (city) filter.city = new RegExp(`^${escapeRegex(city)}$`, "i");
-  if (minRating) filter.rating = { $gte: minRating };
-  if (q) filter.$text = { $search: q };
+  // sanitizeFilter (see config/db.js) rejects $text and rewrites operators like $gte unless they are marked trusted.
+  // These two objects are built here from Zod-validated values (a number and a string), never from raw user input.
+  if (minRating) filter.rating = mongoose.trusted({ $gte: minRating });
+  if (q) filter.$text = mongoose.trusted({ $search: q });
 
   const sortMap = {
     rating: { rating: -1, reviewCount: -1 },
