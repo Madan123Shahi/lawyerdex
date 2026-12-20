@@ -1,9 +1,19 @@
-import { useState } from "react";
-import { Link, NavLink, Outlet, useNavigate } from "react-router";
+import { useEffect, useState } from "react";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Scale, Menu, X } from "lucide-react";
 import { useAuth } from "../lib/auth.jsx";
 import { api } from "../lib/api.js";
+
+// A single-page app keeps the old scroll position when the page changes, so a footer link would land mid-page.
+// Jump to the top whenever the path changes (filter changes on the same page, ?city=…, do not scroll).
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [pathname]);
+  return null;
+}
 
 const link = ({ isActive }) =>
   `text-sm font-medium transition hover:text-gold-500 ${isActive ? "text-gold-500" : "text-slate-700"}`;
@@ -167,6 +177,7 @@ function Footer() {
 export default function Layout() {
   return (
     <div className="flex min-h-screen flex-col">
+      <ScrollToTop />
       <Navbar />
       <main className="flex-1">
         <Outlet />
